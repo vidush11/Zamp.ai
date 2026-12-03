@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Agent</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#14171f;--muted:#646b7a;--line:#e3e6ec;--accent:#3b5bdb;
+--ok:#1f8a4c;--okbg:#e6f5ec;--warn:#a86200;--warnbg:#fdf3e1;--rev:#b4540a;--revbg:#fff0e0;--bad:#c22f2f;--badbg:#fdeaea;--code:#f1f3f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#171a21;--ink:#e8eaf0;--muted:#99a0ae;--line:#2a2f3a;--accent:#7c95ff;
+--ok:#5fd394;--okbg:#14301f;--warn:#f0b45a;--warnbg:#33270f;--rev:#ffa45c;--revbg:#38230f;--bad:#ff7b7b;--badbg:#3a1616;--code:#1f232c}}
+[hidden]{display:none !important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+header{display:flex;align-items:center;gap:20px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;font-weight:650}header h1 span{color:var(--muted);font-weight:400}
+nav{display:flex;gap:4px}nav button{background:none;border:0;color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{background:var(--code);color:var(--ink);font-weight:600}.sp{flex:1}
+button.b{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
+button.b:hover{border-color:var(--accent)}button.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{display:grid;grid-template-columns:330px 1fr;gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 10px}
+.drop{display:block;margin-top:4px;border:1.5px dashed var(--line);border-radius:8px;padding:18px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.hover{border-color:var(--accent);color:var(--accent)}
+.sample{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.sample>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}.sample:last-child{border:0}.sample a{color:var(--muted);text-decoration:none;margin-right:6px}
+.case{padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;margin-bottom:4px}
+.sample>span:last-child{flex-shrink:0;white-space:nowrap}.case .t .badge{flex-shrink:0;align-self:flex-start}.case:hover{background:var(--code)}.case.sel{border-color:var(--accent);background:var(--code)}
+.case .t{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:13px}.case .s{color:var(--muted);font-size:12px}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.APPROVE{background:var(--okbg);color:var(--ok)}.REVIEW{background:var(--revbg);color:var(--rev)}.REJECT{background:var(--badbg);color:var(--bad)}
+.banner{border-radius:10px;padding:16px 18px;margin-bottom:14px;border:1px solid var(--line)}
+.banner .d{font-size:22px;font-weight:750}.banner .h{font-size:15px;margin-top:2px}.banner .a{color:var(--muted);margin-top:6px}
+.banner.APPROVE{border-color:var(--ok)}.banner.REVIEW{border-color:var(--rev)}.banner.REJECT{border-color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.q{border-left:3px solid var(--rev);padding:8px 12px;background:var(--code);border-radius:0 6px 6px 0;margin-bottom:8px}
+.q.reject{border-color:var(--bad)}.q .o{font-size:11px;font-weight:700;color:var(--rev);text-transform:uppercase}.q.reject .o{color:var(--bad)}
+.q .m{color:var(--muted);font-size:12.5px;margin-top:3px}
+.gate{display:flex;gap:8px;padding:3px 0}.gate .i{width:18px;text-align:center;font-weight:700}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 12px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--muted);cursor:pointer;font:inherit}
+.tabs button.on{color:var(--ink);border-color:var(--accent);font-weight:600}
+.step{display:grid;grid-template-columns:22px 1fr;gap:10px;padding-bottom:14px;position:relative}
+.step:before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}.step:last-child:before{display:none}
+.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.attention{background:var(--rev)}.dot.fail{background:var(--bad)}
+.step .ti{font-weight:600}.step .ti small{color:var(--muted);font-weight:400;margin-left:6px}.step .su{color:var(--muted)}
+.f{font-size:12.5px;margin-top:5px;padding:5px 8px;border-radius:6px}
+.f.info{background:var(--code)}.f.warn{background:var(--warnbg);color:var(--warn)}.f.review{background:var(--revbg);color:var(--rev)}.f.reject{background:var(--badbg);color:var(--bad)}
+.f b{font-family:ui-monospace,Menlo,monospace;font-size:11px;margin-right:6px}
+details{margin-top:6px}summary{cursor:pointer;color:var(--accent);font-size:12px}
+pre{background:var(--code);padding:10px;border-radius:6px;overflow:auto;font-size:11.5px;max-height:320px;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.conf{display:inline-block;height:6px;border-radius:3px;background:var(--ok);vertical-align:middle;margin-right:6px}
+.conf.lo{background:var(--rev)}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.bar{height:22px;background:var(--code);border-radius:6px;position:relative;overflow:hidden;margin:10px 0 4px}
+.bar div{position:absolute;top:0;bottom:0}.bar .pr{background:#8aa0e8}.bar .cu{background:var(--ok)}.bar .ov{background:var(--bad)}
+.bar .lim{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--muted)}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:8px;background:#fff}
+textarea{width:100%;height:560px;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px}
+.empty{color:var(--muted);text-align:center;padding:80px 20px}.muted{color:var(--muted)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;display:none}
+@media (max-width:900px){main{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Invoice Agent <span>· PDF → decision</span></h1>
+  <nav><button data-v="cases" class="on">Cases</button><button data-v="rules">Rules (AOP)</button><button data-v="ref">Vendors &amp; POs</button></nav>
+  <div class="sp"></div>
+  <button class="b" id="reset">Reset demo</button>
+</header>
+
+<main id="v-cases">
+  <aside>
+    <div class="card" style="margin-bottom:14px">
+      <h2>Intake</h2>
+      <label class="drop" id="drop">Drop an invoice PDF or click to upload<input type="file" accept=".pdf" id="file" hidden></label>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px">
+        <h2 style="margin:0">Sample invoices</h2><button class="b" id="runall">Run all in order</button>
+      </div>
+      <div id="samples"></div>
+    </div>
+    <div class="card"><h2>Cases</h2><div id="cases"><div class="muted">No cases yet.</div></div></div>
+  </aside>
+  <section id="detail"><div class="card empty">Run a sample or upload an invoice to open a case.</div></section>
+</main>
+
+<main id="v-rules" hidden style="grid-template-columns:1fr">
+  <div class="card">
+    <h2>Agent Operating Procedure — the policy every case is judged against</h2>
+    <p class="muted" style="margin-top:0">Change a tolerance, save, then open a case and press <b>Re-run with current rules</b> to see the decision change.</p>
+    <textarea id="rules"></textarea>
+    <div style="margin-top:10px;display:flex;gap:8px"><button class="b p" id="saverules">Save rules</button><span id="rulesmsg" class="muted"></span></div>
+  </div>
+</main>
+
+<main id="v-ref" hidden style="grid-template-columns:1fr"><div id="ref"></div></main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const inr = x => x == null ? "—" : "₹" + Number(x).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const api = async (u, o = {}) => { const r = await fetch(u, o); if (!r.ok) throw new Error((await r.json()).detail || r.statusText); return r.json(); };
+const toast = m => { const t = $("#toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => t.style.display = "none", 2600); };
+let current = null, tab = "trace";
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["cases", "rules", "ref"].forEach(v => $("#v-" + v).hidden = v !== b.dataset.v);
+  if (b.dataset.v === "rules") loadRules(); if (b.dataset.v === "ref") loadRef();
+});
+
+async function loadSamples() {
+  const s = await api("/api/samples");
+  $("#samples").innerHTML = s.map(n => `<div class="sample"><span>${esc(n.replace(".pdf", ""))}</span>
+    <span><a href="/api/samples/${n}/file" target="_blank">view</a><button class="b" onclick="runSample('${n}')">Run</button></span></div>`).join("");
+}
+async function runSample(n) { const r = await api("/api/samples/" + n, {method: "POST"}); await loadCases(); openCase(r.id); }
+$("#runall").onclick = async () => { for (const n of await api("/api/samples")) await api("/api/samples/" + n, {method: "POST"}); await loadCases(); toast("All samples processed"); };
+$("#reset").onclick = async () => { if (!confirm("Delete all cases and restore master data?")) return; await api("/api/admin/reset", {method: "POST"}); current = null; $("#detail").innerHTML = '<div class="card empty">Demo reset.</div>'; loadCases(); };
+
+const upload = async f => { const fd = new FormData(); fd.append("file", f); try { const r = await api("/api/invoices", {method: "POST", body: fd}); await loadCases(); openCase(r.id); } catch (e) { toast(e.message); } };
+$("#file").onchange = e => e.target.files[0] && upload(e.target.files[0]);
+const drop = $("#drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("hover"); };
+drop.ondragleave = () => drop.classList.remove("hover");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("hover"); e.dataTransfer.files[0] && upload(e.dataTransfer.files[0]); };
+
+async function loadCases() {
+  const cs = await api("/api/invoices");
+  $("#cases").innerHTML = cs.length ? cs.map(c => `<div class="case ${current === c.id ? "sel" : ""}" onclick="openCase(${c.id})">
+    <div class="t"><span>#${c.id} ${esc(c.vendor || "Unknown vendor")}</span><span class="badge ${c.decision}">${c.decision}</span></div>
+    <div class="s">${esc(c.invoice_no || "no invoice no.")} · ${inr(c.total)} · ${esc(c.po_number || "no PO")}${c.po_basis === "inferred" ? " (inferred)" : ""}</div>
+    <div class="s">${esc(c.file_name)}</div></div>`).join("") : '<div class="muted">No cases yet.</div>';
+}
+
+async function openCase(id) { current = id; const c = await api("/api/invoices/" + id); renderCase(c); loadCases(); }
+
+function renderCase(c) {
+  const r = c.result, s = r.summary;
+  const qs = r.open_questions.map(q => `<div class="q ${r.decision === "REJECT" ? "reject" : ""}"><div class="o">${esc(q.owner || "AP")} · ${esc(q.code)}</div>
+    <div>${esc(q.question || q.message)}</div>${q.question ? `<div class="m">${esc(q.message)}</div>` : ""}</div>`).join("");
+  const gateNames = {fields_reliable: "Fields read reliably", vendor_verified: "Vendor verified in master", not_duplicate: "Not a duplicate",
+    po_matched_within_tolerance: "Explicit PO matched within tolerance", arithmetic_ok: "Arithmetic & tax reconcile", no_approval_gate: "No approval gate triggered"};
+  const gates = Object.entries(r.gates).map(([k, v]) => `<div class="gate"><span class="i" style="color:var(--${v ? "ok" : "rev"})">${v ? "✓" : "✕"}</span>${gateNames[k] || k}</div>`).join("");
+  $("#detail").innerHTML = `
+  <div class="banner ${r.decision}">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:start">
+      <div><div class="d" style="color:var(--${{APPROVE: "ok", REVIEW: "rev", REJECT: "bad"}[r.decision]})">${r.decision}</div>
+      <div class="h">${esc(r.headline)}</div><div class="a">→ ${esc(r.recommended_action)}</div></div>
+      <button class="b" onclick="rerun(${c.id})">Re-run with current rules</button>
+    </div>
+  </div>
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="card"><h2>${r.decision === "APPROVE" ? "Notes" : "Open questions · owner"}</h2>
+      ${qs || (r.notes.length ? r.notes.map(n => `<div class="f warn">${esc(n)}</div>`).join("") : '<div class="muted">None — straight-through.</div>')}
+      ${r.decision !== "APPROVE" && r.notes.length ? "<h2 style='margin-top:12px'>Notes</h2>" + r.notes.map(n => `<div class="f warn">${esc(n)}</div>`).join("") : ""}</div>
+    <div class="card"><h2>Touchless gates</h2>${gates}
+      <div class="muted" style="margin-top:8px;font-size:12px">${esc(s.vendor || "?")} · ${esc(s.invoice_no || "no inv. no.")} · ${esc(s.invoice_date || "no date")} · net ${inr(s.net)} · total ${inr(s.total)}${s.scanned ? " · scanned" : ""}</div></div>
+  </div>
+  <div class="card">
+    <div class="tabs">${["trace", "fields", "po", "document"].map(t => `<button class="${tab === t ? "on" : ""}" onclick="tab='${t}';renderCase(window._c)">${{trace: "Trace", fields: "Extracted fields", po: "PO match", document: "Document"}[t]}</button>`).join("")}</div>
+    <div>${({trace: viewTrace, fields: viewFields, po: viewPO, document: viewDoc})[tab](c)}</div>
+  </div>`;
+  window._c = c;
+}
+
+function viewTrace(c) {
+  return c.result.steps.map((st, i) => `<div class="step"><div class="dot ${st.status}">${i + 1}</div><div>
+    <div class="ti">${esc(st.title)}<small>${st.duration_ms} ms</small></div><div class="su">${esc(st.summary)}</div>
+    ${st.findings.map(f => `<div class="f ${f.severity}"><b>${f.code}</b>${esc(f.message)}</div>`).join("")}
+    ${st.details && Object.keys(st.details).length ? `<details><summary>details</summary><pre>${esc(JSON.stringify(st.details, null, 2))}</pre></details>` : ""}
+  </div></div>`).join("");
+}
+
+function viewFields(c) {
+  const f = c.result.steps.find(s => s.name === "extract").details;
+  const rows = Object.entries(f.fields).filter(([k]) => k !== "line_items").map(([k, v]) => `<tr><td class="mono">${k}</td>
+    <td>${v.value == null ? '<span style="color:var(--bad)">missing</span>' : esc(v.value)}</td>
+    <td><span class="conf ${v.confidence < 0.8 ? "lo" : ""}" style="width:${v.confidence * 60}px"></span>${v.confidence}</td>
+    <td class="muted">${esc(v.source || "")}</td><td class="muted mono" style="font-size:11px">${esc(v.raw || "")}</td></tr>`).join("");
+  const li = f.fields.line_items.value || [];
+  return `<table><tr><th>Field</th><th>Value</th><th>Confidence</th><th>Source</th><th>Evidence on document</th></tr>${rows}</table>
+    <h2 style="margin-top:18px">Line items</h2><table><tr><th>Description</th><th class="n">Qty</th><th class="n">Unit price</th><th class="n">Amount</th></tr>
+    ${li.map(l => `<tr><td>${esc(l.description)}</td><td class="n">${l.qty}</td><td class="n">${inr(l.unit_price)}</td><td class="n">${inr(l.amount)}</td></tr>`).join("") || "<tr><td colspan=4 class=muted>none</td></tr>"}</table>
+    <p class="muted">LLM ${f.llm_available ? (f.llm_used ? "used" : "available, not needed") : "not configured (deterministic + OCR only)"}. ${(f.llm_notes || []).map(esc).join("; ")}</p>`;
+}
+
+function viewPO(c) {
+  const d = c.result.steps.find(s => s.name === "po_match").details;
+  let h = "";
+  if (d.po && !d.po.vendor_mismatch) {
+    const p = d.po, max = Math.max(p.po_net + p.tolerance, p.cumulative) * 1.05, pct = x => (x / max * 100) + "%";
+    const within = Math.min(p.cumulative, p.po_net + p.tolerance);
+    h += `<h2>${esc(p.po_number)} — ${esc(p.description)} <span class="badge ${p.basis === "explicit" ? "APPROVE" : "REVIEW"}">${p.basis}</span></h2>
+    <div class="muted">Requester ${esc(p.requester)} (${esc(p.department)}) · PO value (net) ${inr(p.po_net)} · tolerance ${inr(p.tolerance)}</div>
+    <div class="bar"><div class="pr" style="left:0;width:${pct(p.prior_billed)}"></div>
+      <div class="cu" style="left:${pct(p.prior_billed)};width:${pct(Math.max(0, within - p.prior_billed))}"></div>
+      ${p.cumulative > p.po_net + p.tolerance ? `<div class="ov" style="left:${pct(p.po_net + p.tolerance)};width:${pct(p.cumulative - p.po_net - p.tolerance)}"></div>` : ""}
+      <span class="lim" style="left:${pct(p.po_net)}"></span><span class="lim" style="left:${pct(p.po_net + p.tolerance)};opacity:.4"></span></div>
+    <div class="leg"><span><i style="background:#8aa0e8"></i>Prior invoices ${inr(p.prior_billed)}</span><span><i style="background:var(--ok)"></i>This invoice ${inr(p.this_invoice)}</span>
+      ${p.cumulative > p.po_net + p.tolerance ? `<span><i style="background:var(--bad)"></i>Beyond tolerance</span>` : ""}<span>| = PO value, faint | = PO + tolerance</span></div>
+    <table style="margin-top:14px"><tr><th>Prior invoices on this PO</th><th>Invoice no.</th><th class="n">Net</th><th>Decision</th></tr>
+      ${p.prior_invoices.map(i => `<tr><td><a href="#" onclick="openCase(${i.case_id});return false">case #${i.case_id}</a></td><td>${esc(i.invoice_no)}</td><td class="n">${inr(i.net)}</td><td><span class="badge ${i.decision}">${i.decision}</span></td></tr>`).join("") || "<tr><td colspan=4 class=muted>none — first invoice against this PO</td></tr>"}</table>
+    <h2 style="margin-top:16px">PO lines</h2><table><tr><th>Description</th><th class="n">Qty</th><th class="n">Unit price</th><th>Billing</th></tr>
+      ${p.lines.map(l => `<tr><td>${esc(l.description)}</td><td class="n">${l.qty}</td><td class="n">${inr(l.unit_price)}</td><td class="muted">${l.billing === "amount" ? "value-based" : "per unit"}</td></tr>`).join("")}</table>`;
+  } else if (d.po && d.po.vendor_mismatch) {
+    h += `<p>Invoice quotes <b>${esc(d.po.po_number)}</b>, which belongs to a different vendor — not used.</p>`;
+  }
+  if (d.candidates && d.candidates.length) {
+    h += `<h2 style="margin-top:16px">Candidate POs (no PO number on invoice)</h2><table><tr><th>PO</th><th>Description</th><th>Requester</th><th class="n">Remaining</th><th class="n">Amount</th><th class="n">Items</th><th class="n">Reference</th><th class="n">Score</th></tr>
+    ${d.candidates.map((x, i) => `<tr style="${i === 0 ? "font-weight:600" : ""}"><td>${x.po_number}</td><td>${esc(x.description)}</td><td>${esc(x.requester)} (${esc(x.department)})</td><td class="n">${inr(x.remaining)}</td><td class="n">${x.amount_score}</td><td class="n">${x.items_score}</td><td class="n">${x.reference_score}</td><td class="n">${x.score}</td></tr>`).join("")}</table>
+    <p class="muted">Score = 0.5·amount fit + 0.3·item similarity + 0.2·reference-text similarity (weights in Rules). A PO is suggested only if it clears the minimum score and beats the runner-up by the minimum gap; it is never auto-approved.</p>`;
+  }
+  return h || '<div class="muted">No PO resolved.</div>';
+}
+
+const viewDoc = c => `<iframe src="/api/invoices/${c.id}/file"></iframe>`;
+
+async function rerun(id) { const r = await api(`/api/invoices/${id}/rerun`, {method: "POST"}); toast("Re-run: " + r.decision); openCase(id); }
+
+async function loadRules() { $("#rules").value = (await api("/api/rules")).yaml; }
+$("#saverules").onclick = async () => {
+  try { await api("/api/rules", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify({yaml: $("#rules").value})}); $("#rulesmsg").textContent = "Saved. Re-run a case to apply."; }
+  catch (e) { $("#rulesmsg").textContent = e.message; }
+};
+
+async function loadRef() {
+  const d = await api("/api/reference");
+  $("#ref").innerHTML = `<div class="card" style="margin-bottom:14px"><h2>Vendor master</h2><table><tr><th>ID</th><th>Name</th><th>GSTIN</th><th>Status</th><th>Aliases</th></tr>
+    ${d.vendors.map(v => `<tr><td>${v.id}</td><td>${esc(v.name)}</td><td class="mono">${v.gstin}</td><td>${v.status}</td><td class="muted">${esc((v.aliases || []).join(", "))}</td></tr>`).join("")}</table></div>
+    <div class="card"><h2>Purchase orders</h2><table><tr><th>PO</th><th>Vendor</th><th>Description</th><th>Requester</th><th class="n">Net value</th><th class="n">Billed (approved + in review)</th><th class="n">Remaining</th></tr>
+    ${d.purchase_orders.map(p => `<tr><td>${p.po_number}</td><td>${p.vendor_id}</td><td>${esc(p.description)}<div class="muted" style="font-size:11.5px">${p.lines.map(l => `${l.qty} × ${esc(l.description)} @ ${inr(l.unit_price)}`).join("<br>")}</div></td><td>${esc(p.requester)} (${esc(p.department)})</td><td class="n">${inr(p.net_amount)}</td><td class="n">${inr(p.billed)}</td><td class="n" style="color:var(--${p.net_amount - p.billed < 0 ? "bad" : "ink"})">${inr(p.net_amount - p.billed)}</td></tr>`).join("")}</table></div>`;
+}
+
+loadSamples(); loadCases();
+// deep link: /#case=8 or /#case=8&tab=po
+{ const m = location.hash.match(/case=(\d+)(?:&tab=(\w+))?/); if (m) { if (m[2]) tab = m[2]; openCase(+m[1]); } }
+// deep link: /#view=rules or /#view=ref (uses the same click handler as the header tabs)
+{ const m = location.hash.match(/view=(\w+)/); if (m) document.querySelector(`nav button[data-v="${m[1]}"]`)?.click(); }
+</script>
+</body>
+</html>

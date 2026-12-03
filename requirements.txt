@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg[binary]
+pdfplumber
+pypdfium2
+pytesseract
+pillow
+reportlab
+rapidfuzz
+pyyaml
+python-multipart
+anthropic
+pytest

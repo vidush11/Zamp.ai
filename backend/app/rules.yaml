@@ -1,0 +1,34 @@
+# Agent Operating Procedure (AOP) for invoice processing.
+# This is the policy the process follows. Edit it from the UI ("Rules" tab) and re-run a case
+# to see the decision change. Amounts in INR.
+
+extraction:
+  min_field_confidence: 0.80        # below this, a critical field needs human confirmation
+  scanned_text_threshold: 30        # fewer extractable characters than this => treat page as scanned image
+
+matching:
+  amount_tolerance_pct: 1.0         # cumulative billing may exceed PO value by this much...
+  amount_tolerance_abs: 10000       # ...capped at this absolute amount (whichever is lower)
+  unit_price_tolerance_pct: 2.0     # per-line unit price variance allowed vs PO
+  implied_po:
+    min_score: 0.75                 # best candidate must score at least this
+    min_gap: 0.15                   # ...and beat the runner-up by this much, else "ambiguous"
+    weights: {amount: 0.5, items: 0.3, reference: 0.2}
+
+tax:
+  gst_rates: [0.05, 0.12, 0.18, 0.28]
+  arithmetic_tolerance_abs: 2       # rounding slack for lines/subtotal/tax/total checks
+
+duplicates:
+  fallback_window_days: 45          # invoice number missing: same vendor + same total within this window
+
+approval:
+  auto_approve_limit: 1000000       # invoices above this (net) always need Finance Controller sign-off
+
+routing:                            # who owns which kind of exception
+  extraction: "AP clerk"
+  vendor: "Vendor master team"
+  po: "Procurement (PO owner)"
+  amount: "Procurement (PO owner)"
+  duplicate: "AP lead"
+  approval: "Finance Controller"
